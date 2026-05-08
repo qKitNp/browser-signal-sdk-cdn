@@ -34,7 +34,8 @@ export declare function assertValidPublishableKey(key: unknown): asserts key is 
 export declare class ApiClient {
     private readonly publishableKey;
     private readonly transactionId;
-    constructor(publishableKey: string, transactionId: string);
+    private readonly baseUrl;
+    constructor(publishableKey: string, transactionId: string, baseUrl?: string);
     initiateTransaction(signals: BrowserSignalsPayload): Promise<InitiateTransactionResponse>;
     identifyPayment(zvnTransactionId?: string): Promise<IdentifyPaymentResponse>;
     submitFraudDetectionSession(fields: Record<string, FieldData>): Promise<void>;

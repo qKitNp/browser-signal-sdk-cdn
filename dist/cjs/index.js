@@ -55,7 +55,7 @@ function getTimezone() {
 }
 
 // src/api.ts
-var BASE_URL = "http://localhost:8002";
+var DEFAULT_BASE_URL = "http://localhost:8002";
 var PUBLISHABLE_KEY_PREFIX = "zvn_pub_";
 var PUBLISHABLE_KEY_LENGTH = 40;
 var InvalidPublishableKeyError = class extends Error {
@@ -81,9 +81,10 @@ function assertValidPublishableKey(key) {
   }
 }
 var ApiClient = class {
-  constructor(publishableKey, transactionId) {
+  constructor(publishableKey, transactionId, baseUrl) {
     this.publishableKey = publishableKey;
     this.transactionId = transactionId;
+    this.baseUrl = (baseUrl != null ? baseUrl : DEFAULT_BASE_URL).replace(/\/+$/, "");
   }
   async initiateTransaction(signals) {
     const body = {
@@ -131,7 +132,7 @@ var ApiClient = class {
     });
   }
   async post(path, body) {
-    const res = await fetch(`${BASE_URL}${path}`, {
+    const res = await fetch(`${this.baseUrl}${path}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -295,7 +296,7 @@ var ZovenSDKInstance = class {
       transactionId,
       loadTimestamp: Date.now()
     };
-    this.api = new ApiClient(config.publishableKey, transactionId);
+    this.api = new ApiClient(config.publishableKey, transactionId, config.apiUrl);
     this.keystrokes = new KeystrokeCollector();
   }
   watch_fields(elementIds) {
@@ -346,10 +347,11 @@ function init(config) {
   return instance;
 }
 (function autoInit() {
-  var _a, _b;
+  var _a, _b, _c;
   const script = document.currentScript;
   const publishableKey = (_a = script == null ? void 0 : script.dataset) == null ? void 0 : _a.publishableKey;
   const transactionId = (_b = script == null ? void 0 : script.dataset) == null ? void 0 : _b.transactionId;
+  const apiUrl = (_c = script == null ? void 0 : script.dataset) == null ? void 0 : _c.apiUrl;
   if (!publishableKey) return;
   if (!transactionId) {
     console.error(new Error("Missing data-transaction-id for Zoven SDK auto-init"));
@@ -359,7 +361,8 @@ function init(config) {
     try {
       init({
         publishableKey,
-        transactionId
+        transactionId,
+        apiUrl
       });
     } catch (error) {
       if (error instanceof InvalidPublishableKeyError) {

@@ -5,6 +5,7 @@ export { ZovenApiError, InvalidPublishableKeyError } from './api';
 export interface SDKConfig {
     publishableKey: string;
     transactionId: string;
+    apiUrl?: string;
 }
 export interface SDKState {
     publishableKey: string;

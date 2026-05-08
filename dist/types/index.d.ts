@@ -11,4 +11,5 @@ declare global {
 export declare function init(config: {
     publishableKey: string;
     transactionId: string;
+    apiUrl?: string;
 }): ZovenSDKInstance;

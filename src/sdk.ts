@@ -9,6 +9,7 @@ export { ZovenApiError, InvalidPublishableKeyError } from './api';
 export interface SDKConfig {
   publishableKey: string;
   transactionId: string;
+  apiUrl?: string;
 }
 
 export interface SDKState {
@@ -40,7 +41,7 @@ export class ZovenSDKInstance {
       transactionId,
       loadTimestamp: Date.now(),
     };
-    this.api = new ApiClient(config.publishableKey, transactionId);
+    this.api = new ApiClient(config.publishableKey, transactionId, config.apiUrl);
     this.keystrokes = new KeystrokeCollector();
   }
 

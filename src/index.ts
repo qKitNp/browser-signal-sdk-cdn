@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-export function init(config: { publishableKey: string; transactionId: string }): ZovenSDKInstance {
+export function init(config: { publishableKey: string; transactionId: string; apiUrl?: string }): ZovenSDKInstance {
   const existing = window.ZovenSDK as unknown;
   const isSdkInstance =
     !!existing &&
@@ -40,6 +40,7 @@ export function init(config: { publishableKey: string; transactionId: string }):
   const script = document.currentScript as HTMLScriptElement | null;
   const publishableKey = script?.dataset?.publishableKey;
   const transactionId = script?.dataset?.transactionId;
+  const apiUrl = script?.dataset?.apiUrl;
   if (!publishableKey) return; // no data-publishable-key attr → ESM consumers call init() themselves
   if (!transactionId) {
     console.error(new Error('Missing data-transaction-id for Zoven SDK auto-init'));
@@ -51,6 +52,7 @@ export function init(config: { publishableKey: string; transactionId: string }):
       init({
         publishableKey: publishableKey as string,
         transactionId: transactionId as string,
+        apiUrl,
       });
     } catch (error: unknown) {
       if (error instanceof InvalidPublishableKeyError) {

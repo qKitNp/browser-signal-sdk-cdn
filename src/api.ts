@@ -1,4 +1,4 @@
-const BASE_URL = "http://localhost:8002";
+const DEFAULT_BASE_URL = "http://localhost:8002";
 const PUBLISHABLE_KEY_PREFIX = "zvn_pub_";
 const PUBLISHABLE_KEY_LENGTH = 40;
 
@@ -81,10 +81,12 @@ export function assertValidPublishableKey(key: unknown): asserts key is string {
 export class ApiClient {
   private readonly publishableKey: string;
   private readonly transactionId: string;
+  private readonly baseUrl: string;
 
-  constructor(publishableKey: string, transactionId: string) {
+  constructor(publishableKey: string, transactionId: string, baseUrl?: string) {
     this.publishableKey = publishableKey;
     this.transactionId = transactionId;
+    this.baseUrl = (baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
   }
 
   async initiateTransaction(
@@ -143,7 +145,7 @@ export class ApiClient {
   }
 
   private async post<T>(path: string, body: unknown): Promise<T> {
-    const res = await fetch(`${BASE_URL}${path}`, {
+    const res = await fetch(`${this.baseUrl}${path}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
